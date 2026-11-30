@@ -444,6 +444,9 @@ export class GameApp {
   }
 
   private probeDevCustomAudio(): void {
+    // Dev-server-only endpoint (vite.config.ts middleware); never request it from
+    // a production build, where it 404s outside the GitHub Pages repo subpath.
+    if (!import.meta.env.DEV) return;
     if (typeof fetch !== 'function') return;
     fetch('/custom-pack/manifest.json')
       .then((res) => (res.ok ? res.json() : null))

@@ -286,6 +286,11 @@ export async function loadPackFromIndexedDb(): Promise<LoadedCustomPack | null> 
 // ============================================================================
 
 export async function loadPackFromViteMiddleware(): Promise<LoadedCustomPack | null> {
+  // /custom-pack/* exists only on the Vite dev server (vite.config.ts). Production
+  // builds are served from a repo subpath (GitHub Pages /<repo-slug>/) where this
+  // root-absolute probe would escape the subpath and 404. Statically false in
+  // `vite build`, so everything below is dead-code-eliminated from the bundle.
+  if (!import.meta.env.DEV) return null;
   if (!isBrowserEnv() || typeof fetch !== 'function') return null;
   try {
     const resp = await fetch('/custom-pack/manifest.json', { cache: 'no-cache' });
